@@ -1,0 +1,11 @@
+// Estelas de luz que dejan los vehículos.
+import * as T from 'three';
+export class Estela {
+  constructor(scene, color, w = .16, n = 56) { this.n = n; this.w = w; this.pts = []; this.p = new Float32Array(n * 6); this.a = new Float32Array(n * 2); const g = new T.BufferGeometry(), I = []; for (let i = 0; i < n - 1; i++) { const k = i * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } g.setAttribute('position', new T.BufferAttribute(this.p, 3)); g.setAttribute('al', new T.BufferAttribute(this.a, 1)); g.setIndex(I);
+    this.m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false, uniforms: { c: { value: new T.Color(...color) } }, vertexShader: 'attribute float al;varying float a;void main(){vec4 m=modelViewMatrix*vec4(position,1.);a=al*smoothstep(2.5,11.,-m.z)*.75;gl_Position=projectionMatrix*m;}', fragmentShader: 'varying float a;uniform vec3 c;void main(){gl_FragColor=vec4(c*a,a);}' })); this.m.frustumCulled = false; this.m.renderOrder = 7; scene.add(this.m); }
+  clear() { this.pts.length = 0; this.m.visible = false; }
+  dispose(s) { s.remove(this.m); this.m.geometry.dispose(); this.m.material.dispose(); }
+  update(x, y, z, cam, power, t) { const P = this.pts; if (!P.length || Math.hypot(P[0][0] - x, P[0][1] - y, P[0][2] - z) > 1.3) { P.unshift([x, y, z, power, t]); if (P.length > this.n - 1) P.pop(); } this.m.visible = P.length > 2; if (!this.m.visible) return;
+    const L = [[x, y, z, power, t], ...P]; for (let i = 0; i < this.n; i++) { const q = L[Math.min(i, L.length - 1)], r = L[Math.min(i + 1, L.length - 1)], o = i ? L[Math.min(i - 1, L.length - 1)] : q; const dx = o[0] - r[0], dy = o[1] - r[1], dz = o[2] - r[2], vx = q[0] - cam.x, vy = q[1] - cam.y, vz = q[2] - cam.z; let nx = dy * vz - dz * vy, ny = dz * vx - dx * vz, nz = dx * vy - dy * vx; const l = Math.hypot(nx, ny, nz) || 1, f = 1 - Math.min(1, (t - q[4]) / 1.3), w = this.w * (.6 + (1 - f) * 1.6) / l; nx *= w; ny *= w; nz *= w; this.p.set([q[0] + nx, q[1] + ny, q[2] + nz, q[0] - nx, q[1] - ny, q[2] - nz], i * 6); const a = i >= L.length - 1 ? 0 : f * f * q[3]; this.a[i * 2] = this.a[i * 2 + 1] = a; }
+    this.m.geometry.attributes.position.needsUpdate = this.m.geometry.attributes.al.needsUpdate = true; }
+}

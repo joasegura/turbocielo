@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Turbocielo</title>
+<meta name="description" content="Juego 3D de vuelo: pasajeros, encomiendas y carreras entre tres ciudades.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="iconos/192.png"><link rel="apple-touch-icon" href="iconos/180.png">
+<meta name="theme-color" content="#0b3a3d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Turbocielo"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>@font-face{font-family:B612;font-weight:400;font-display:swap;src:url(lib/b612-400.woff2)}@font-face{font-family:B612;font-weight:700;font-display:swap;src:url(lib/b612-700.woff2)}#instalar{background:rgba(255,255,255,.08);border-radius:8px;padding:10px 12px;font-size:14px;display:grid;gap:8px}#instalar p{margin:0;color:#fff}</style>
+<style>
+:root{color-scheme:dark;--tinta:#f5f7f8;--fondo:rgba(10,22,38,.62);--linea:rgba(255,255,255,.28);--nar:#ff6a2b;--azul:#0d2347;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#9db8cc;color:var(--tinta);font:16px/1.45 B612,"Segoe UI",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;border:1px solid var(--linea);background:rgba(255,255,255,.10);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:hover{background:rgba(255,255,255,.2)}button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--nar);outline-offset:2px}
+button.pri{background:var(--nar);border-color:var(--nar);color:#1b0b02;font-weight:700}button.pri:hover{background:#ff8450}
+[hidden]{display:none!important}
+#vista{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-ui="carga">
+<canvas id="vista" aria-label="Vista 3D del vuelo"></canvas>
+
+<style>
+#carga{position:fixed;inset:0;z-index:9;display:grid;place-content:center;gap:16px;justify-items:center;text-align:center;padding:24px;background:#0b3a3d;transition:opacity .6s}
+#carga.fuera{opacity:0;pointer-events:none}#carga h1{margin:0;line-height:0}#carga svg{width:min(430px,84vw);height:auto}#carga p{margin:0}
+.riel{width:min(280px,70vw);height:8px;border-radius:4px;background:rgba(8,20,36,.4);overflow:hidden}#barra{height:100%;width:3%;background:var(--nar);transition:width .3s}
+</style>
+<div id="carga"><h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 12 912 362" role="img" aria-label="Turbocielo"><path d="M676.0 20A130 130 0 0 0 554.4 104L797.6 104A130 130 0 0 0 676.0 20ZM551.7 112A130 130 0 0 0 547.3 132L804.7 132A130 130 0 0 0 800.3 112ZM546.2 143A130 130 0 0 0 546.7 163L805.3 163A130 130 0 0 0 805.8 143ZM549.1 178A130 130 0 0 0 676.0 280L676.0 280A130 130 0 0 0 802.9 178Z" fill="#ffc145"/><g transform="translate(62 0) skewX(-12)"><path d="M151.5 126.2H188.3V222H151.5ZM113 109.5H226.8V144H113ZM273.7 170.4Q273.7 176.6 275.8 181Q277.8 185.4 282.1 187.8Q286.4 190.2 293.1 190.2Q299.9 190.2 304.2 187.9Q308.5 185.6 310.5 181.1Q312.5 176.6 312.5 170.4V109.5H349.3V172.5Q349.3 188.2 342.3 199.9Q335.3 211.7 322.7 218.2Q310.1 224.7 293.1 224.7Q276.3 224.7 263.7 218.2Q251 211.7 244 199.9Q236.9 188.2 236.9 172.5V109.5H273.7ZM390.5 157.7H426.4Q431.9 157.7 434.8 154.9Q437.8 152.2 437.8 147.2Q437.8 142.1 434.8 139.4Q431.9 136.7 426.4 136.7H385.4L401.9 119.2V222H365.1V109.5H432.1Q445 109.5 454.6 114.2Q464.2 119 469.6 127.3Q474.9 135.8 474.9 147.2Q474.9 158.2 469.6 166.7Q464.2 175.2 454.6 179.8Q445 184.5 432.1 184.5H390.5ZM403 169.3H443.7L479.2 222H437.1ZM567.6 167.4 570.5 160.5Q582.6 160.9 590.7 164.6Q598.8 168.2 602.9 174.5Q607 180.9 607 189.8Q607 198.9 603 206.2Q599.1 213.6 591.1 217.8Q583.2 222 571.2 222H487.2L495.3 164.2L487.2 109.5H568.2Q583 109.5 591.4 116.8Q599.8 124 599.8 136.9Q599.8 144.3 596.7 150.8Q593.6 157.2 586.5 161.6Q579.4 166.1 567.6 167.4ZM523.1 213.6 509.1 196.3H559.5Q564.2 196.3 566.9 193.7Q569.6 191.1 569.6 186.6Q569.6 182.6 567 179.7Q564.3 176.8 559.2 176.8H517V151.7H553.8Q557.5 151.7 560 149.2Q562.5 146.9 562.5 143.1Q562.5 139.7 560.2 137.4Q557.9 135.2 553.8 135.2H509.3L523.1 117.9L530.4 164.2ZM680.4 224.7Q660.9 224.7 646.3 217.3Q631.6 210 623.5 196.7Q615.4 183.4 615.4 165.8Q615.4 148.1 623.5 134.8Q631.6 121.5 646.3 114.2Q660.9 106.8 680.4 106.8Q699.9 106.8 714.6 114.2Q729.2 121.5 737.3 134.8Q745.4 148.1 745.4 165.8Q745.4 183.4 737.3 196.7Q729.2 210 714.6 217.3Q699.9 224.7 680.4 224.7ZM680.4 190.2Q689.1 190.2 695.4 187.3Q701.7 184.3 705 178.9Q708.4 173.4 708.4 165.8Q708.4 158.1 705 152.6Q701.7 147.2 695.4 144.2Q689.1 141.3 680.4 141.3Q671.7 141.3 665.4 144.2Q659.2 147.2 655.8 152.6Q652.5 158.1 652.5 165.8Q652.5 173.4 655.8 178.9Q659.2 184.3 665.4 187.3Q671.7 190.2 680.4 190.2Z" fill="#fff3d6" stroke="#09262a" stroke-width="16" stroke-linejoin="round" paint-order="stroke"/><path d="M432.5 313.2Q430.8 328.7 422.4 340.2Q414 351.8 400.2 358.2Q386.4 364.7 368.6 364.7Q349.3 364.7 334.9 357.4Q320.6 350 312.6 336.7Q304.6 323.4 304.6 305.8Q304.6 288.1 312.6 274.8Q320.6 261.5 334.9 254.2Q349.3 246.8 368.6 246.8Q386.4 246.8 400.2 253.2Q414 259.7 422.4 271.2Q430.8 282.8 432.5 298.2H395.3Q394 292.4 390.6 288.3Q387.1 284.1 381.6 282Q376 279.8 368.6 279.8Q360.2 279.8 354.3 282.9Q348.3 285.9 345.1 291.8Q342 297.6 342 305.8Q342 313.9 345.1 319.6Q348.3 325.4 354.3 328.5Q360.2 331.7 368.6 331.7Q376 331.7 381.6 329.7Q387.1 327.6 390.6 323.5Q394 319.4 395.3 313.2ZM445 249.5H482.1V362H445ZM595.5 292.4V319.1H514.3V292.4ZM539.8 305.8 533.1 347.6 519.1 331.4H600.8V362H496.5L504.4 305.8L496.5 249.5H600.1V280.1H519.1L533.1 263.9ZM653.2 249.5V344.9L636.5 327.5H716.7V362H616.1V249.5ZM789.9 364.7Q770.2 364.7 755.4 357.4Q740.7 350 732.5 336.7Q724.3 323.4 724.3 305.8Q724.3 288.1 732.5 274.8Q740.7 261.5 755.4 254.2Q770.2 246.8 789.9 246.8Q809.5 246.8 824.3 254.2Q839 261.5 847.2 274.8Q855.4 288.1 855.4 305.8Q855.4 323.4 847.2 336.7Q839 350 824.3 357.4Q809.5 364.7 789.9 364.7ZM789.9 330.2Q798.6 330.2 804.9 327.3Q811.3 324.4 814.7 318.9Q818 313.4 818 305.8Q818 298.1 814.7 292.6Q811.3 287.1 804.9 284.2Q798.6 281.3 789.9 281.3Q781.1 281.3 774.8 284.2Q768.4 287.1 765.1 292.6Q761.7 298.1 761.7 305.8Q761.7 313.4 765.1 318.9Q768.4 324.4 774.8 327.3Q781.1 330.2 789.9 330.2Z" fill="#ff7a2f"/><path d="M60 254H280V282H60Z" fill="#ffc145"/><path d="M110 294H280V322H110Z" fill="#ff7a2f"/><path d="M20 334H280V362H20Z" fill="#e23d3d"/></g></svg></h1><p id="cargaTxt">Preparando la isla…</p><div class="riel"><div id="barra"></div></div></div>
+
+<style>
+.panel{position:fixed;z-index:6;background:rgba(10,24,46,.86);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+#menu{left:0;top:0;bottom:0;width:min(440px,46vw);padding:calc(22px + var(--st)) 24px calc(22px + var(--sb)) calc(24px + var(--sl));display:flex;flex-direction:column;gap:14px}
+#menu>:first-child{margin-top:auto}#menu>:last-child{margin-bottom:auto}
+#menu h1{margin:0;font-size:40px;line-height:1.05}#menu p{margin:0;font-size:14px;color:#cfd9e4}
+.op{display:grid;gap:6px}.op>span{font-size:14px;color:#cfd9e4}.seg{display:flex;gap:6px}.seg button{flex:1;padding:6px 4px;font-size:14px;line-height:1.2}.seg button[aria-pressed=true]{background:#fff;color:var(--azul);border-color:#fff;font-weight:700}
+#veh{display:grid;grid-template-columns:44px 1fr 44px;gap:10px;align-items:center;text-align:center}#veh button{padding:0;height:64px;display:grid;place-items:center}#veh svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#veh b{font-size:22px;line-height:1.1}#vSt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}#vSt i{font-style:normal;font-size:13px;color:#cfd9e4;padding-bottom:7px;background:linear-gradient(90deg,var(--nar) var(--v),rgba(255,255,255,.2) var(--v)) bottom/100% 4px no-repeat}.tira{overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.tira::-webkit-scrollbar{display:none}.tira button{flex:none;padding:6px 12px}.acc{position:sticky;bottom:calc(-1*var(--pb,22px));background:#0c1b33;padding:8px 0;display:flex;gap:8px;flex-wrap:wrap}.acc button{flex:1 1 150px}details{font-size:14px}summary{cursor:pointer;min-height:32px;padding:6px 0}details ul{margin:0;padding-left:18px;color:#dbe4ec}
+@media (orientation:portrait){#menu{--pb:18px;width:100%;top:auto;max-height:64%;padding:18px 18px calc(18px + var(--sb));gap:11px}#menu h1{font-size:32px}}
+@media (orientation:landscape) and (max-height:480px){#menu{width:min(470px,56vw);gap:9px;padding-top:calc(12px + var(--st));padding-bottom:calc(12px + var(--sb))}#menu h1{font-size:26px}.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
+.cab{display:flex;align-items:center;gap:10px}.cab h1{flex:1;margin:0;line-height:0}.cab h1 img{width:auto;height:74px}.cab b{font-size:20px}.rango{font-size:13px;color:#cfd9e4;padding-bottom:6px;background:linear-gradient(90deg,var(--nar) var(--v),rgba(255,255,255,.2) var(--v)) bottom/100% 4px no-repeat}.cab>div{text-align:right;display:grid;gap:2px}
+.oferta{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:rgba(255,255,255,.08);border-radius:8px;padding:8px 8px 8px 12px;font-size:14px;line-height:1.3;min-height:60px}.oferta b{color:#ffb489}.oferta button{grid-row:1/3;grid-column:2;font-size:14px}
+#objs{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px;line-height:1.3}#objs li{display:flex;gap:10px;justify-content:space-between;padding-bottom:6px;background:linear-gradient(90deg,var(--nar) var(--v),rgba(255,255,255,.18) var(--v)) bottom/100% 3px no-repeat}#objs b{color:#ffb489}
+#ajustes>div{display:grid;gap:11px;padding:4px 0 6px}
+#garaje{left:0;bottom:0;width:min(440px,46vw);top:0;padding:calc(18px + var(--st)) 20px calc(18px + var(--sb)) calc(20px + var(--sl));display:flex;flex-direction:column;gap:12px}#garaje h2{margin:0;font-size:26px;flex:1}#garaje>:first-child{margin-top:auto}#garaje>:last-child{margin-bottom:auto}
+.mejora{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 0}.mejora>div{display:grid;gap:1px;flex:1}.mejora small{font-size:13px;color:#cfd9e4}.mejora i{height:6px;width:100px;margin-top:4px;background:linear-gradient(90deg,var(--nar) calc(var(--n)*33.4%),rgba(255,255,255,.2) 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 31px,transparent 31px 34.5px);mask:repeating-linear-gradient(90deg,#000 0 31px,transparent 31px 34.5px)}.mejora button{min-width:104px}.mejora button:disabled{opacity:.6}
+#gCol{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}.color{display:grid;justify-items:center;gap:4px;padding:7px 2px;font-size:13px}.color span{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.6)}.color[aria-pressed=true]{background:#fff;color:var(--azul);font-weight:700}.color[aria-pressed=true] span{border-color:var(--azul)}#gMsg{min-height:20px;margin:0;font-size:14px;color:#ffb489}
+@media (orientation:portrait){#garaje{width:100%;top:auto;max-height:62%;padding:16px 18px calc(16px + var(--sb))}}@media (orientation:landscape) and (max-height:480px){#garaje{width:min(470px,56vw);gap:8px}}
+</style>
+<section class="panel" id="garaje" hidden aria-label="Garaje">
+  <div class="cab"><h2>Garaje: <span id="gNom"></span></h2><b id="gPlata"></b></div>
+  <p id="gMsg" role="status"></p>
+  <div id="gMej"></div>
+  <div class="op"><span>Pintura</span><div id="gCol"></div></div>
+  <div class="acc"><button type="button" class="pri" id="gListo">Listo</button></div>
+</section>
+<section class="panel" id="menu" hidden aria-label="Menú">
+  <div class="cab"><h1><img src="assets/logo.svg" alt="Turbocielo" width="912" height="362"></h1><div><b id="mPlata"></b><span class="rango" id="mRango"></span></div></div>
+  <div id="instalar" hidden><p id="instTxt" role="status"></p><button type="button" id="instBtn" hidden>Instalar en este celular</button></div>
+  <div id="veh"><button type="button" id="vPrev" aria-label="Vehículo anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><b id="vNom"></b><p id="vDes"></p><div id="vSt"><i>Velocidad</i><i>Agilidad</i><i>Facilidad</i></div></div><button type="button" id="vNext" aria-label="Vehículo siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="op"><span>Salida</span><div class="seg" id="desde"></div></div>
+  <div class="op"><span>Destino: <b id="ruta"></b></span><div class="seg" id="hasta"></div></div>
+  <div class="op"><span>Trabajo</span><div class="seg" id="trabajo"></div><div class="oferta"><span id="ofTxt"></span><b id="ofPago"></b><button type="button" id="ofOtro">Otro</button></div></div>
+  <div class="acc"><button type="button" class="pri" id="volar">Despegar</button><button type="button" id="btnGaraje">Garaje</button></div>
+  <div class="op"><span>Objetivos</span><ul id="objs"></ul></div>
+  <details id="ajustes"><summary>Clima, mandos y gráficos</summary><div><div class="op"><span>Clima</span><div class="seg tira" id="clima"></div></div>
+  <div class="dos op"><div class="op"><span>Vuelo</span><div class="seg" id="modo"><button type="button" data-v="true">Asistido</button><button type="button" data-v="false">Realista</button></div></div>
+  <div class="op"><span>Mando</span><div class="seg" id="mando"><button type="button" data-v="false">Palanca</button><button type="button" data-v="true">Giroscopio</button></div></div></div>
+  <div class="op"><span>Gráficos</span><div class="seg" id="calidad"><button type="button" data-v="auto">Automático</button><button type="button" data-v="alta">Calidad</button><button type="button" data-v="fluida">Fluido</button></div></div>
+  <p id="ayudaModo"></p>
+  <button type="button" id="practicar">Practicar aterrizaje</button></div></details>
+  <p id="estadoGiro" role="status"></p><p id="record"></p>
+  <details><summary>Cómo se maneja</summary><ul>
+    <li>Despegue: acelerador al 100% y, a unos 100 km/h, palanca hacia vos.</li>
+    <li>Aterrizaje: 120 km/h, flaps abajo y dos luces blancas con dos rojas al lado de la pista. Cerca del piso, acelerador en 0 y morro apenas arriba.</li>
+    <li>Celular: palanca a la derecha, acelerador a la izquierda. Arrastrá la vista para mirar alrededor.</li>
+    <li>Los que flotan: el acelerador los levanta y los lleva; palanca abajo sube, arriba baja. Con poca velocidad, el timón los mueve de costado. Se aterriza en la plataforma del haz naranja.</li>
+    <li>Estilo: pasá cerca de los edificios, metete entre ellos, por debajo de los puentes o al ras del piso. Encadená trucos para multiplicar los puntos; si chocás, perdés el combo.</li>
+    <li>Teclado: flechas para volar, Shift y Ctrl (o Z) para el acelerador, F y R para los flaps (F es turbo en los que flotan), Q y E para el timón, Espacio para frenar, C para la cámara y P para pausar.</li>
+  </ul></details>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s}body[data-ui=vuelo] #hud,body[data-ui=pausa] #hud{opacity:1}
+body[data-ui=vuelo] #hud .toca{pointer-events:auto}.caja{background:var(--fondo);border-radius:10px}
+#inst{position:absolute;left:calc(12px + var(--sl));top:calc(10px + var(--st));display:flex}#inst div{padding:6px 11px;text-align:center;min-width:72px}#inst b{display:block;font-size:22px;line-height:1.1}#inst small{font-size:13px;color:#cfd9e4}#inst .mal b{color:#ff8d62}
+#dest{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:6px 14px 6px 8px;white-space:nowrap}#dest svg{width:34px;height:34px;flex:none}#dest b{display:block;font-size:15px;line-height:1.2}#dest small{font-size:13px;color:#dbe4ec}
+#medio{position:absolute;left:50%;top:calc(70px + var(--st));transform:translateX(-50%);display:grid;gap:8px;justify-items:center;width:min(440px,52vw);text-align:center;font-size:14px;line-height:1.3}#medio>*{padding:6px 12px}
+#perdida{background:#b3200e;border-radius:8px;font-weight:700}#aviso{opacity:0;transition:opacity .3s;background:#fff;color:var(--azul);border-radius:8px}#aviso.ver{opacity:1}#aviso:not(.ver){position:absolute;visibility:hidden}
+#senda{display:flex;gap:10px;align-items:center}#luces{display:flex;gap:5px}#luces i{width:13px;height:13px;border-radius:50%}#luces .b{background:#fff;box-shadow:0 0 6px #fff}#luces .r{background:#ff2a1a;box-shadow:0 0 6px #ff2a1a}
+#botones{position:absolute;right:calc(12px + var(--sr));top:calc(10px + var(--st));display:flex;gap:8px}#botones button{width:46px;height:46px;padding:0;background:var(--fondo);display:grid;place-items:center}#botones svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tac,.no .ond{display:none}.no .tac{display:inline}#mapaCaja{position:absolute;right:calc(12px + var(--sr));top:calc(66px + var(--st));width:128px;height:128px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.75)}#mapaCaja.grande{width:min(62vh,70vw,430px);height:min(62vh,70vw,430px);border-radius:12px;z-index:4}#mapa{width:100%;height:100%;display:block}
+#labor{position:absolute;left:calc(12px + var(--sl));top:calc(72px + var(--st));padding:6px 12px 8px;font-size:14px;line-height:1.25;min-width:150px}#labor b{display:block}#labor small{font-size:13px;color:#ffd27a}#laborBar{display:block;height:5px;border-radius:3px;margin-top:5px;background:linear-gradient(90deg,#7fe0a0 var(--v),rgba(255,255,255,.22) var(--v))}#laborBar.baja{background:linear-gradient(90deg,#ff7a5a var(--v),rgba(255,255,255,.22) var(--v))}
+#estilo{position:absolute;left:50%;bottom:calc(78px + var(--sb));transform:translateX(-50%);display:grid;justify-items:center;gap:3px;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.8);opacity:0;transition:opacity .15s;white-space:nowrap}#estilo.ver,#estilo.solo{opacity:1}#estilo.solo #comboTxt,#estilo.solo .cb{visibility:hidden}#comboTxt{font-size:26px;line-height:1;font-weight:700;color:#ffd27a}#estilo.bien #comboTxt{color:#8df0ae}#estilo.mal #comboTxt{color:#ff9a7a}.cb{width:130px;height:5px;border-radius:3px;background:rgba(0,0,0,.35);overflow:hidden}#comboBar{height:100%;background:#ffd27a;transform-origin:left}#popTxt{font-size:16px;font-weight:700;opacity:0}#popTxt.salta{opacity:1;animation:salta .22s ease-out}@keyframes salta{from{transform:scale(1.35)}}@media (prefers-reduced-motion:reduce){#popTxt.salta{animation:none}}
+#marca{position:absolute;left:0;top:0;opacity:0;transition:opacity .2s;font-size:13px;white-space:nowrap}#marca span{position:absolute;transform:translate(-50%,-34px);background:rgba(10,22,38,.7);padding:2px 8px;border-radius:6px}#marca::after{content:"";position:absolute;left:-5px;top:-9px;border:5px solid transparent;border-top:8px solid var(--nar)}
+</style>
+<div id="hud">
+  <div id="marca"><span id="marcaTxt"></span></div>
+  <div id="inst" class="caja"><div><b id="vel">0</b><small>km/h</small></div><div><b id="alt">0</b><small>altura m</small></div><div class="ex"><b id="vs">0</b><small id="vsL">m/s vert.</small></div><div class="ex"><b id="rum">000°</b><small>rumbo</small></div></div>
+  <div id="dest" class="caja"><svg viewBox="0 0 34 34" aria-hidden="true"><g id="flecha" style="transform-origin:17px 17px"><path d="M17 3l9 25-9-6-9 6z" fill="#ff6a2b"/></g></svg><span><b id="destino"></b><small id="dist"></small></span></div>
+  <div id="medio"><div id="perdida" hidden>Pérdida: bajá el morro y acelerá</div><div id="senda" class="caja" hidden><span id="luces"><i></i><i></i><i></i><i></i></span><b id="sendaTxt"></b><span id="sendaLat"></span></div><div id="aviso" role="status"></div><div id="guia" class="caja"></div></div>
+  <div id="labor" class="caja" hidden><b id="laborTxt"></b><small id="laborMon"></small><i id="laborBar"></i></div>
+  <div id="estilo" aria-hidden="true"><span id="popTxt"></span><span id="comboTxt"></span><span class="cb"><i id="comboBar" style="display:block"></i></span></div>
+  <div id="botones"><button type="button" class="toca" id="btnSon" aria-label="Apagar sonido"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="ond" d="M15.5 9a4.5 4.5 0 010 6M18 6.5a8 8 0 010 11"/><path class="tac" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button type="button" class="toca" id="btnMapa" aria-label="Ampliar mapa" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></button><button type="button" class="toca" id="btnCam" aria-label="Ver desde la cabina"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button type="button" class="toca" id="btnClima" aria-label="Cambiar clima"><svg viewBox="0 0 24 24"><path d="M7 15a4 4 0 010-8 5.5 5.5 0 0110.4 1.5A3.3 3.3 0 0117 15zM8 18.5l-1 2M12.5 18.5l-1 2M17 18.5l-1 2"/></svg></button><button type="button" class="toca" id="btnPausa" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+  <div id="mapaCaja"><canvas id="mapa"></canvas></div>
+
+<style>
+#gas{position:absolute;left:calc(18px + var(--sl));bottom:calc(20px + var(--sb));width:58px;height:min(210px,46vh);touch-action:none}#gas .r{position:absolute;inset:0 14px;border-radius:15px;background:var(--fondo);border:1px solid var(--linea);overflow:hidden}#gasBar{position:absolute;left:0;right:0;bottom:0;background:var(--nar);opacity:.75}
+#gasKnob{position:absolute;left:0;right:0;height:30px;border-radius:8px;background:#f5f7f8;color:var(--azul);font-size:13px;font-weight:700;display:grid;place-items:center;bottom:0;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#lado{position:absolute;left:calc(90px + var(--sl));bottom:calc(20px + var(--sb));display:grid;gap:6px;justify-items:center;text-align:center;font-size:13px;line-height:1.2}#lado button{width:64px;background:var(--fondo);font-size:20px;padding:0}#lado div{text-shadow:0 1px 3px #000}
+#stick{position:absolute;right:calc(22px + var(--sr));bottom:calc(22px + var(--sb));width:min(156px,42vh);aspect-ratio:1;border-radius:50%;background:rgba(10,22,38,.42);border:2px solid rgba(255,255,255,.45);display:grid;place-items:center;touch-action:none}#stickKnob{width:44%;aspect-ratio:1;border-radius:50%;background:#f5f7f8;box-shadow:0 3px 10px rgba(0,0,0,.45);opacity:.92}
+#freno{position:absolute;right:calc(196px + var(--sr));bottom:calc(24px + var(--sb));width:76px;height:60px;background:var(--fondo);font-size:14px;touch-action:none}#freno.on{background:var(--nar);color:#1b0b02}
+#turbo{display:none;position:absolute;left:calc(90px + var(--sl));bottom:calc(20px + var(--sb));width:76px;height:76px;border-radius:50%;background:var(--fondo);border:2px solid var(--nar);font-size:15px;font-weight:700;padding:0;touch-action:none}#turbo.on{background:var(--nar);color:#1b0b02}.flota #turbo{display:block}.flota #lado{display:none}#timon{position:absolute;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);width:190px;height:44px;border-radius:22px;background:rgba(10,22,38,.42);border:1px solid var(--linea);display:grid;place-items:center;touch-action:none}#timonKnob{width:64px;height:36px;border-radius:18px;background:#f5f7f8;color:var(--azul);font-size:13px;font-weight:700;display:grid;place-items:center}
+@media (max-width:900px){#inst .ex{display:none}}
+@media (orientation:landscape) and (max-height:480px){#mapaCaja:not(.grande){width:96px;height:96px}#timon{width:150px}#medio{width:min(360px,44vw);top:calc(66px + var(--st))}#dest{left:46%}#mapaCaja.grande{right:calc(196px + var(--sr))}#inst div{min-width:64px;padding:6px 8px}}
+@media (orientation:portrait){#labor{top:calc(134px + var(--st));max-width:calc(100vw - 170px)}#estilo{bottom:auto;top:calc(330px + var(--st))}#inst div{min-width:56px;padding:6px 8px}#mapaCaja.grande{top:calc(132px + var(--st))}#dest{top:calc(74px + var(--st));left:calc(12px + var(--sl));transform:none}#medio{top:calc(206px + var(--st));width:min(420px,90vw)}#timon{bottom:calc(200px + var(--sb));width:160px;left:auto;right:calc(20px + var(--sr));transform:none}#freno{right:auto;left:calc(166px + var(--sl))}#gas{height:210px}}
+@media (orientation:portrait) and (max-width:400px){#freno{width:60px;left:calc(158px + var(--sl))}#stick{width:136px}#botones{gap:4px}#botones button{width:38px}}
+</style>
+  <div id="gas" class="toca" role="slider" tabindex="0" aria-label="Acelerador" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="r"><div id="gasBar"></div></div><div id="gasKnob"><span id="gasTxt">0%</span></div></div>
+  <div id="lado"><button type="button" class="toca" id="flapMenos" aria-label="Subir flaps">−</button><div>Flaps<br><b id="flapTxt">Arriba</b></div><button type="button" class="toca" id="flapMas" aria-label="Bajar flaps">+</button></div>
+  <button type="button" id="turbo" class="toca">Turbo</button>
+  <div id="timon" class="toca" aria-label="Timón"><div id="timonKnob">Timón</div></div>
+  <button type="button" id="freno" class="toca">Freno</button>
+  <div id="stick" class="toca" aria-label="Palanca de vuelo"><div id="stickKnob"></div></div>
+</div>
+
+<style>
+.centro{left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);border-radius:14px;padding:20px 22px;display:grid;gap:12px}.centro h2{margin:0;font-size:26px;line-height:1.1}.centro p{margin:0;font-size:15px}
+.col{display:grid;gap:8px}#finPtsCaja{font-size:16px}#finPts{font-size:52px;line-height:1;color:var(--nar)}.fila{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px;padding:4px 0}.fila span+span{color:#cfd9e4}.fila i{grid-column:1/-1;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--nar) var(--v),rgba(255,255,255,.18) var(--v))}
+@media (orientation:landscape) and (max-height:480px){.centro{width:min(640px,86vw);padding:14px 18px;gap:8px}#finFilas{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px}#sigue{grid-template-columns:1fr 1fr}#finPts{font-size:38px}.par{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
+#cuenta{background:rgba(255,255,255,.08);border-radius:8px;padding:10px 12px;font-size:14px}#cuentaF div{display:flex;justify-content:space-between;gap:12px;padding:1px 0}#cuentaF span+span{color:#ffd27a}#cuenta .tot{display:flex;justify-content:space-between;font-size:18px;font-weight:700;border-top:1px solid var(--linea);margin-top:6px;padding-top:6px}#cuentaS{font-size:14px;margin-top:4px;color:#dbe4ec}
+</style>
+<section class="panel centro" id="pausa" hidden aria-label="Pausa"><h2>Pausa</h2><div class="col par"><button type="button" class="pri" id="seguir">Seguir volando</button><button type="button" id="reiniciar">Empezar de nuevo</button><button type="button" id="calibrar">Centrar giroscopio</button><button type="button" id="invertir"></button><button type="button" id="sonido"></button><button type="button" id="alMenu">Volver al menú</button></div></section>
+<section class="panel centro" id="fin" hidden aria-label="Resultado"><h2 id="finTit"></h2><div id="finPtsCaja"><b id="finPts"></b> de 100</div><p id="finTxt"></p><div id="finFilas"></div><div id="cuenta" hidden><div id="cuentaF"></div><div class="tot"><span>Ganaste</span><span id="cuentaT"></span></div><p id="cuentaS"></p></div><p id="finTiempo"></p><div class="col" id="sigue"></div><div class="col par"><button type="button" id="otra">Repetir</button><button type="button" id="alMenu2">Volver al menú</button></div></section>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/"}}</script>
+<script src="instalar.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
